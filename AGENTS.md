@@ -15,14 +15,35 @@ Custom agent: [.claude/agents/minecraft-skin-editor-architect.md](./.claude/agen
 - **Packaging:** JSZip 3.x for `.mcpack`/`.zip` export
 - **Auth:** Clerk; **Payments:** Stripe
 
-## Build & Run (TBD)
+## Build & Run
 
-No build config or package.json exists yet. When added, expected commands:
-- `npm install` / `npm run dev` — frontend dev server
-- `cargo tauri dev` — full app (Tauri CLI)
-- `cargo tauri build` — production binary
+```bash
+cd mas
+npm install              # Install dependencies
+npm run dev              # Frontend dev server (http://localhost:1420)
+cargo tauri dev          # Full app (Tauri CLI)
+cargo tauri build        # Production binary
+```
+
+```bash
+# Rust only
+cargo check              # Verify Rust compilation
+cargo build              # Build Rust backend
+```
 
 Run lint/typecheck before committing if configured.
+
+## Obsidian Vault Memory
+
+Local vault at `docs/obsidian/` (git-ignored). Read before each session for project state:
+
+- `docs/obsidian/Home.md` — Project index
+- `docs/obsidian/01-Fases/Phase-1-Foundation.md` — Current phase progress
+- `docs/obsidian/03-Tareas/Tareas-Phase1.md` — Active backlog
+- `docs/obsidian/04-Bloqueos/Bloqueos-Activos.md` — Known issues
+- `docs/obsidian/02-Arquitectura/Arquitectura-General.md` — Tech decisions
+
+Update vault after significant changes to maintain consistency across sessions.
 
 ## Architecture
 

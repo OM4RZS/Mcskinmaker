@@ -1,6 +1,7 @@
 node_modules/
 dist/
 target/
+docs/obsidian/           # Local Obsidian vault - not synced to git
 *.log
 .DS_Store
 Thumbs.db
