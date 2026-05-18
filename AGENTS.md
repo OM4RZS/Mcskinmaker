@@ -58,10 +58,18 @@ mas/
 │   │   ├── TextureValidator.ts   Dimension validator
 │   │   └── index.ts              Barrel export
 │   ├── viewport/       3D preview (Three.js)
+│   │   ├── ViewportManager.ts    Three.js setup
+│   │   ├── ModelLoader.ts       JSON model parser
+│   │   ├── RayPicker.ts         Ray casting
+│   │   ├── UVResolver.ts        UV ↔ Pixel conversion
+│   │   ├── TextureLayer.ts      Render layers
+│   │   ├── UVSync.ts            Bidirectional sync
+│   │   └── index.ts
 │   ├── components/     UI components
 │   │   ├── FileTree.tsx          Hierarchical file tree (toggle)
 │   │   ├── AssetExplorer.tsx     List view (AttendingGravity style)
-│   │   └── CanvasEditor.tsx      Main canvas editor
+│   │   ├── CanvasEditor.tsx      Main canvas editor
+│   │   └── ViewportPreview.tsx   3D viewport component
 │   └── validators/     Core product differentiators
 │
 ├── src-tauri/src/

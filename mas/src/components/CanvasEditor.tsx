@@ -19,6 +19,8 @@ interface CanvasEditorProps {
   width: number;
   height: number;
   onDimensionChange?: (width: number, height: number) => void;
+  externalHighlight?: { x: number; y: number } | null;
+  onPixelHover?: (pixel: { x: number; y: number } | null) => void;
 }
 
 interface HistoryState {
@@ -29,6 +31,8 @@ export const CanvasEditor: React.FC<CanvasEditorProps> = ({
   width: initialWidth,
   height: initialHeight,
   onDimensionChange,
+  externalHighlight,
+  onPixelHover,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(initialWidth);
@@ -62,6 +66,12 @@ export const CanvasEditor: React.FC<CanvasEditorProps> = ({
     setUndoStack([]);
     setRedoStack([]);
   }, [width, height]);
+
+  useEffect(() => {
+    if (externalHighlight) {
+      render();
+    }
+  }, [externalHighlight]);
 
   const saveToHistory = useCallback(() => {
     const currentBuffer = bufferRef.current.copy();
@@ -166,7 +176,26 @@ export const CanvasEditor: React.FC<CanvasEditorProps> = ({
       ctx.lineWidth = 1;
       ctx.strokeRect(cursorPos.x * zoom, cursorPos.y * zoom, zoom, zoom);
     }
-  }, [width, height, zoom, showGrid, tool, startPoint, currentPoint, cursorPos]);
+
+    if (externalHighlight) {
+      ctx.strokeStyle = "rgba(255, 107, 96, 0.9)";
+      ctx.lineWidth = 3;
+      ctx.strokeRect(
+        externalHighlight.x * zoom - 2,
+        externalHighlight.y * zoom - 2,
+        zoom + 4,
+        zoom + 4
+      );
+
+      ctx.fillStyle = "rgba(233, 69, 96, 0.3)";
+      ctx.fillRect(
+        externalHighlight.x * zoom - 2,
+        externalHighlight.y * zoom - 2,
+        zoom + 4,
+        zoom + 4
+      );
+    }
+  }, [width, height, zoom, showGrid, tool, startPoint, currentPoint, cursorPos, externalHighlight]);
 
   const getPixelCoords = useCallback(
     (e: React.MouseEvent<HTMLCanvasElement>): { x: number; y: number } => {
@@ -226,6 +255,8 @@ export const CanvasEditor: React.FC<CanvasEditorProps> = ({
     (e: React.MouseEvent<HTMLCanvasElement>) => {
       const coords = getPixelCoords(e);
       setCursorPos(coords);
+
+      onPixelHover?.(coords);
 
       if (!isDrawing) return;
 

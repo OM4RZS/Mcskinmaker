@@ -310,3 +310,61 @@
 .panel-empty p {
   margin-top: 4px;
 }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sync-indicator {
+  padding: 4px 10px;
+  background: rgba(78, 204, 163, 0.2);
+  border: 1px solid var(--success);
+  border-radius: 12px;
+  font-size: 0.6875rem;
+  color: var(--success);
+}
+
+.multi-indicator {
+  padding: 4px 10px;
+  background: rgba(107, 127, 212, 0.2);
+  border: 1px solid #6b7fd4;
+  border-radius: 12px;
+  font-size: 0.6875rem;
+  color: #6b7fd4;
+}
+
+.split-view {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.viewport-pane {
+  flex: 1;
+  min-width: 300px;
+  max-width: 50%;
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.canvas-pane {
+  flex: 1;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.workspace-header .workspace-path {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.workspace-header .path-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}

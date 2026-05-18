@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { FileTree, FileNode } from "./components/FileTree";
 import { AssetExplorer } from "./components/AssetExplorer";
 import { CanvasEditor } from "./components/CanvasEditor";
+import { ViewportPreview } from "./components/ViewportPreview";
 import "./App.css";
 
 interface DetectedLauncher {
@@ -35,6 +36,8 @@ interface ModrinthProfile {
   game_version: string | null;
 }
 
+const ASSETS_PATH = "C:\\Users\\coryb\\Desktop\\assets";
+
 function App() {
   const [launchers, setLaunchers] = useState<DetectedLauncher[]>([]);
   const [modrinthProfiles, setModrinthProfiles] = useState<ModrinthProfile[]>([]);
@@ -45,8 +48,14 @@ function App() {
 
   const [fileTreeVisible, setFileTreeVisible] = useState(true);
   const [assetExplorerVisible, setAssetExplorerVisible] = useState(false);
+  const [viewport3DVisible, setViewport3DVisible] = useState(true);
+  const [sync3D2D, setSync3D2D] = useState(true);
+  const [multiModelMode, setMultiModelMode] = useState(false);
+
   const [fileTreeFilter, setFileTreeFilter] = useState("all");
   const [selectedAsset, setSelectedAsset] = useState<{ path: string; name: string } | null>(null);
+  const [canvasHighlight, setCanvasHighlight] = useState<{ x: number; y: number } | null>(null);
+  const [viewportHighlight, setViewportHighlight] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     loadLaunchers();
@@ -96,6 +105,25 @@ function App() {
     if (!assetExplorerVisible) setAssetExplorerVisible(true);
   }
 
+  function handleViewportPixelClick(pixel: { x: number; y: number }, uv: { u: number; v: number }) {
+    if (sync3D2D) {
+      setCanvasHighlight(pixel);
+      setTimeout(() => setCanvasHighlight(null), 500);
+    }
+  }
+
+  function handleViewportPixelHighlight(pixel: { x: number; y: number } | null) {
+    if (sync3D2D && pixel) {
+      setViewportHighlight(pixel);
+    }
+  }
+
+  function handleCanvasPixelHover(pixel: { x: number; y: number } | null) {
+    if (sync3D2D && pixel) {
+      setViewportHighlight(pixel);
+    }
+  }
+
   function getLauncherIcon(type: string): string {
     const icons: Record<string, string> = {
       Vanilla: "V",
@@ -121,6 +149,27 @@ function App() {
               title="Toggle File Tree"
             >
               📁 Tree
+            </button>
+            <button
+              className={`toggle-btn ${viewport3DVisible ? "active" : ""}`}
+              onClick={() => setViewport3DVisible(!viewport3DVisible)}
+              title="Toggle 3D Viewport"
+            >
+              🎲 3D
+            </button>
+            <button
+              className={`toggle-btn ${sync3D2D ? "active" : ""}`}
+              onClick={() => setSync3D2D(!sync3D2D)}
+              title="Toggle 3D↔2D Sync"
+            >
+              🔗 Sync
+            </button>
+            <button
+              className={`toggle-btn ${multiModelMode ? "active" : ""}`}
+              onClick={() => setMultiModelMode(!multiModelMode)}
+              title="Multi-Model Mode"
+            >
+              📦 Multi
             </button>
             <button
               className={`toggle-btn ${assetExplorerVisible ? "active" : ""}`}
@@ -219,20 +268,45 @@ function App() {
                 )}
               </span>
               {selectedAsset && (
-                <span className="path-separator">/</span>
-              )}
-              {selectedAsset && (
-                <span className="path-segment active">{selectedAsset.name}</span>
+                <>
+                  <span className="path-separator">/</span>
+                  <span className="path-segment active">{selectedAsset.name}</span>
+                </>
               )}
             </div>
-            <button className="btn btn-primary" onClick={() => loadLaunchers()}>
-              Refresh
-            </button>
+            <div className="header-actions">
+              {sync3D2D && <span className="sync-indicator">🔗 Sync Active</span>}
+              {multiModelMode && <span className="multi-indicator">📦 Multi-Model (4)</span>}
+              <button className="btn btn-secondary" onClick={() => loadLaunchers()}>
+                Refresh
+              </button>
+            </div>
           </div>
 
           <div className="editor-area">
-            {selectedAsset ? (
-              <CanvasEditor width={32} height={32} />
+            {selectedAsset || true ? (
+              <div className="split-view">
+                {viewport3DVisible && (
+                  <div className="viewport-pane">
+                    <ViewportPreview
+                      assetsPath={ASSETS_PATH}
+                      modelName="grass_block"
+                      onUVClick={handleViewportPixelClick}
+                      onPixelHighlight={handleViewportPixelHighlight}
+                      externalHighlight={canvasHighlight}
+                    />
+                  </div>
+                )}
+
+                <div className="canvas-pane">
+                  <CanvasEditor
+                    width={16}
+                    height={16}
+                    externalHighlight={viewportHighlight}
+                    onPixelHover={handleCanvasPixelHover}
+                  />
+                </div>
+              </div>
             ) : (
               <div className="panel">
                 {validation && !validation.is_valid ? (
@@ -263,9 +337,9 @@ function App() {
                   <div className="panel-empty">
                     <div className="panel-empty-icon">🎨</div>
                     <h2>Ready to Edit</h2>
-                    <p>Select a texture from the file tree to start editing</p>
+                    <p>Click on the 3D view to highlight pixels in the canvas</p>
                     <p style={{ marginTop: 8, fontSize: "0.875rem", color: "var(--text-secondary)" }}>
-                      Use the 📁 Tree panel on the left to browse assets
+                      Toggle 🔗 Sync for bidirectional highlighting
                     </p>
                   </div>
                 ) : (
