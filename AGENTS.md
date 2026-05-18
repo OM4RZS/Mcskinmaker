@@ -1,0 +1,90 @@
+# AGENTS.md — Minecraft Asset Studio (MAS)
+
+Primary context: [MAS_OpenCode_ProjectBrief.md](./MAS_OpenCode_ProjectBrief.md) (read this first)
+Custom agent: [.claude/agents/minecraft-skin-editor-architect.md](./.claude/agents/minecraft-skin-editor-architect.md)
+
+---
+
+## Stack
+
+- **Desktop framework:** Tauri v2 (Rust backend + WebView frontend)
+- **Frontend:** React 18 + TypeScript, CSS Modules only (no CSS-in-JS)
+- **3D:** Three.js r152+, `NearestFilter` only — never `LinearFilter` for pixel art
+- **2D canvas:** Raw HTML5 Canvas API — no Fabric.js or Konva
+- **Local DB:** better-sqlite3 (read-only, Modrinth `app.db`)
+- **Packaging:** JSZip 3.x for `.mcpack`/`.zip` export
+- **Auth:** Clerk; **Payments:** Stripe
+
+## Build & Run (TBD)
+
+No build config or package.json exists yet. When added, expected commands:
+- `npm install` / `npm run dev` — frontend dev server
+- `cargo tauri dev` — full app (Tauri CLI)
+- `cargo tauri build` — production binary
+
+Run lint/typecheck before committing if configured.
+
+## Architecture
+
+```
+mas/
+├── src-tauri/          Rust backend (Tauri v2)
+│   ├── fs_resolver.rs          Passive launcher path detection
+│   ├── modrinth_connector.rs   SQLite read-only bridge (app.db)
+│   ├── workspace_guard.rs      Unsafe path filter + UTF-8 sanitizer
+│   └── pack_compiler.rs        Flat ZIP/mcpack export engine
+│
+├── src/                React frontend
+│   ├── canvas/         2D pixel art engine (TypeScript, synchronous)
+│   ├── viewport/       3D preview (Three.js)
+│   ├── validators/     Core product differentiators
+│   ├── saas/           auth.ts (Clerk), license.ts (Stripe seat enforcement)
+│   └── components/
+│
+├── tests/
+│   └── fixtures/       Sample broken packs for validator testing
+│
+└── docs/
+    └── SALES_DEMO_SCRIPT.md
+```
+
+## Critical Rules
+
+### Canvas / 3D
+- All canvas pixel operations are **synchronous** — no async in the drawing pipeline
+- 2D rasterization algorithms implemented in plain TypeScript (no canvas libraries)
+- UV coordinates use Minecraft's **absolute 0–16 grid**, not normalized [0,1]
+- Texture dimensions must be **power-of-2** (16/32/64/128) unless it's an animation strip
+- Animation strips: width = power of 2, height = width × N frames, requires `.mcmeta`
+
+### Validators (Phase 4 — primary sales differentiator)
+- CTM `.properties` files: all keys **must be lowercase** (OptiFine ignores case silently)
+- CTM `ctm` method requires **exactly 47 tiles** (index 0–46)
+- CTM `heights` with negative Y (1.18+): use bracket notation `heights=[-64]-[-10]`
+- Bedrock `manifest.json`: `header.uuid` and `modules[0].uuid` **must differ** (CHKMANIF110)
+- pack_format table in project brief (section 7.3) — show exact structural changes, not just the number
+
+### Rust Backend
+- Modrinth SQLite: **read-only only**, never write to `app.db`
+- Modrinth `profiles` table uses **folder name as primary key** — renaming folders inside MAS breaks Modrinth's index
+- All Rust filesystem functions must **handle permission errors gracefully** — surface as structured error objects, never panic
+- Workspace paths: block OneDrive/iCloud/Dropbox, user desktop, system root, paths with non-ASCII or special chars
+
+### TypeScript
+- `"strict": true` — no `any` in validator code
+- Use **discriminated unions** for validation results
+- Every validator returns `ValidationResult[]` — never throw
+
+### Tests
+- Validator tests use fixture packs in `tests/fixtures/`
+- No mocking in integration tests for database code
+
+## Conventions
+
+- No new dependencies without documenting the reason in `DEPENDENCIES.md`
+- Validate inline (on-canvas) rather than blocking modals when possible
+- Export structure: **flat** — no wrapping folder (correct: `pack.mcmeta` at root; wrong: `MyPack/pack.mcmeta`)
+
+## When Stuck
+
+If the repo doesn't yet have a file you're looking for (build scripts, configs, etc.), check the project brief — the full implementation plan, algorithm details, and acceptance criteria are there.
