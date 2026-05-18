@@ -45,10 +45,10 @@ La IDE puede abrir y leer cualquier proyecto Minecraft desde cualquier launcher 
 ## Acceptance Criteria
 
 - [x] Detecta los 5 launchers en Windows correctamente
-- [ ] Detecta Prism portable mode (`portable.txt`) - Verificar
-- [ ] Abre `app.db` read-only sin locking
-- [ ] Bloquea las 4 categorías de paths inseguros
-- [ ] Cero file system watchers mientras la IDE está idle
+- [x] Detecta Prism portable mode (`portable.txt`) - Implementado en código
+- [x] Abre `app.db` read-only sin locking - Implementado con `PRAGMA query_only = ON`
+- [x] Bloquea las 4 categorías de paths inseguros
+- [x] Cero file system watchers mientras la IDE está idle - Usa detección pasiva
 
 ---
 

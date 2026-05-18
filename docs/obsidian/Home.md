@@ -29,8 +29,8 @@ docs/obsidian/
 
 ## Fases del Proyecto
 
-1. **Phase 1**: Foundation - Filesystem & Launcher Integration ✅ En progreso
-2. **Phase 2**: 2D Canvas - Pixel Art Engine
+1. **Phase 1**: Foundation - Filesystem & Launcher Integration ✅
+2. **Phase 2**: 2D Canvas - Pixel Art Engine ✅ En desarrollo
 3. **Phase 3**: 3D Viewport - Ray Picking & UV Sync
 4. **Phase 4**: Validators - JSON Models & CTM
 5. **Phase 5**: Export Engine & SaaS Licensing

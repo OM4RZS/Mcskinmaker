@@ -49,24 +49,24 @@ Update vault after significant changes to maintain consistency across sessions.
 
 ```
 mas/
-├── src-tauri/          Rust backend (Tauri v2)
-│   ├── fs_resolver.rs          Passive launcher path detection
-│   ├── modrinth_connector.rs   SQLite read-only bridge (app.db)
-│   ├── workspace_guard.rs      Unsafe path filter + UTF-8 sanitizer
-│   └── pack_compiler.rs        Flat ZIP/mcpack export engine
-│
 ├── src/                React frontend
 │   ├── canvas/         2D pixel art engine (TypeScript, synchronous)
+│   │   ├── PixelBuffer.ts        Pixel buffer core
+│   │   ├── bresenham.ts          Branchless line algorithm
+│   │   ├── pixel_perfect.ts      Freehand pruning
+│   │   ├── concentric.ts         Circle fill
+│   │   ├── TextureValidator.ts   Dimension validator
+│   │   └── index.ts              Barrel export
 │   ├── viewport/       3D preview (Three.js)
-│   ├── validators/     Core product differentiators
-│   ├── saas/           auth.ts (Clerk), license.ts (Stripe seat enforcement)
-│   └── components/
+│   ├── components/     UI components
+│   │   ├── FileTree.tsx          Hierarchical file tree (toggle)
+│   │   ├── AssetExplorer.tsx     List view (AttendingGravity style)
+│   │   └── CanvasEditor.tsx      Main canvas editor
+│   └── validators/     Core product differentiators
 │
-├── tests/
-│   └── fixtures/       Sample broken packs for validator testing
-│
-└── docs/
-    └── SALES_DEMO_SCRIPT.md
+├── src-tauri/src/
+│   ├── file_tree.rs    Asset structure reader
+│   └── ...
 ```
 
 ## Critical Rules
